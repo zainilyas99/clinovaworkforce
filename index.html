@@ -277,7 +277,7 @@ nav a:hover{color:var(--gold)}
     <select id="jwork"><option>Bank shifts</option><option>Temporary placement</option><option>Long-term placement</option><option>Open to all</option></select></div>
    <div><label for="jarea">Town or postcode</label><input id="jarea" autocomplete="postal-code"></div>
    <div class="full"><label for="jmsg">Experience and availability</label><textarea id="jmsg" placeholder="Years of experience, settings you've worked in, days you're free"></textarea><span class="err" id="e-jmsg"></span></div>
-   <div class="full"><button class="btn" type="submit">Apply to join</button><p class="note">We'll ask for your CV and documents by email after you apply.</p></div>
+   <div class="full"><input type="text" name="_gotcha" id="hp2" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" type="submit">Apply to join</button><p class="note">We'll ask for your CV and documents by email after you apply. By sending this form you agree to our <a href="#privacy" class="privlink">privacy notice</a>.</p></div>
    <div class="done" id="jdone" role="status"></div>
   </form>
  </div>
@@ -302,6 +302,7 @@ input,select,textarea{width:100%;font:16px Inter,sans-serif;padding:12px 14px;mi
 textarea{min-height:120px;resize:vertical}
 .err{color:#c0392b;font-size:13px;min-height:1em;display:block}
 .done{display:none;grid-column:1/-1;background:var(--soft);border-radius:12px;padding:16px;font-size:15px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .done.show{display:block;transition:opacity .6s ease}
 .done.fade{opacity:0}
 .done.ok{background:#e6f4ea;color:#14532d}
@@ -340,7 +341,7 @@ button[disabled]{opacity:.7;cursor:wait}
    <div><label for="shift">Shift times</label><input id="shift" placeholder="e.g. 08:00 to 18:30, Mon to Fri"></div>
    <div><label for="postcode">Practice postcode</label><input id="postcode" autocomplete="postal-code"></div>
    <div class="full"><label for="msg">Anything else we should know?</label><textarea id="msg" name="msg" placeholder="Clinical system (EMIS or SystmOne), specific skills, parking"></textarea></div>
-   <div class="full"><button class="btn" type="submit">Send request</button></div>
+   <div class="full"><input type="text" name="_gotcha" id="hp1" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" type="submit">Send request</button><p class="note">By sending this form you agree to our <a href="#privacy" class="privlink">privacy notice</a>.</p></div>
    <div class="done" id="done" role="status"></div>
   </form>
  </div>
@@ -447,6 +448,7 @@ const TO='clinovaworkforce@gmail.com',$=id=>document.getElementById(id),v=id=>$(
 const uk=s=>s?s.split('-').reverse().join('/'):'';
 $('start').addEventListener('change',()=>{$('end').min=v('start')});
 const cb=$('callbar'),cbUp=()=>cb.classList.toggle('mini',scrollY>120);addEventListener('scroll',cbUp,{passive:true});cbUp();
+document.querySelectorAll('.privlink').forEach(a=>a.addEventListener('click',()=>{$('privacy').open=true}));
 const emailOk=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 const done=(d,cls,msg)=>{clearTimeout(d._t);clearTimeout(d._t2);d.className='done show '+cls;d.innerHTML=msg;
  if(cls==='ok'){d._t=setTimeout(()=>{d.classList.add('fade');d._t2=setTimeout(()=>{d.className='done'},700)},10000)}};
@@ -457,6 +459,8 @@ function setup(formId,doneId,endpoint,check,subject,fields){
   const errs=check();let ok=true;
   for(const k in errs){$('e-'+k).textContent=errs[k];if(errs[k])ok=false}
   if(!ok){done(d,'',' ');d.className='done';return}
+  const trap=f.querySelector('.hp');
+  if(trap&&trap.value){f.reset();done(d,'ok','<b>Thanks, we\'ve received your message.</b> We\'ll be in touch shortly.');return}
   const data=fields();data._subject=subject();
   b.disabled=true;b.textContent='Sending…';
   try{
