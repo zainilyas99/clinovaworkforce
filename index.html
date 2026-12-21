@@ -240,8 +240,10 @@ nav a:hover{color:var(--gold)}
 #faq details{border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 #faq summary{cursor:pointer;list-style:none;padding:18px 52px 18px 20px;font:600 17px/1.35 Poppins,sans-serif;position:relative;min-height:44px}
 #faq summary::-webkit-details-marker{display:none}
-#faq summary::after{content:"+";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:26px;color:var(--gold)}
-#faq details[open] summary::after{content:"–"}
+#faq summary::before,#faq summary::after{content:"";position:absolute;right:22px;top:50%;width:16px;height:2.5px;margin-top:-1px;border-radius:2px;background:var(--gold);transition:transform .3s ease}
+#faq summary::after{transform:rotate(90deg)}
+#faq details[open] summary::after{transform:rotate(0)}
+#faq .ans{overflow:hidden}
 #faq details p{margin:0;padding:0 20px 18px;color:var(--muted)}
 </style>
 <section id="faq">
@@ -437,8 +439,26 @@ const faqs=[
  ['How does invoicing work?','We invoice your practice or PCN directly for the hours worked. Rates depend on the role, notice period and length of placement. Contact us for a quote.'],
  ['Can you train our Clinic Managers?','Yes. Our Clinic Manager training is tailored to your service and aligned to CQC standards and your operational requirements.']
 ];
-document.getElementById('faqs').innerHTML=faqs.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+document.getElementById('faqs').innerHTML=faqs.map(([q,a])=>`<details><summary>${q}</summary><div class="ans"><p>${a}</p></div></details>`).join('');
 
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('#faqs details').forEach(d=>{
+ const s=d.querySelector('summary'),a=d.querySelector('.ans');
+ s.addEventListener('click',e=>{
+  if(calm)return;
+  e.preventDefault();
+  if(d._anim)d._anim.cancel();
+  if(!d.open){
+   d.open=true;
+   const h=a.scrollHeight;
+   d._anim=a.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:320,easing:'ease-out'});
+  }else{
+   const h=a.scrollHeight;
+   d._anim=a.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'});
+   d._anim.onfinish=()=>{d.open=false;d._anim.cancel();d._anim=null};
+  }
+ });
+});
 const roleOpts=roles.map(r=>`<option>${r[1]}</option>`).join('');
 document.getElementById('role').innerHTML=roleOpts+'<option>More than one role</option><option>Not sure yet</option>';
 document.getElementById('jrole').innerHTML=roleOpts+'<option>Other</option>';
