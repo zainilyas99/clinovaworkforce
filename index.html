@@ -356,9 +356,16 @@ button[disabled]{opacity:.7;cursor:wait}
    <div><label for="role">Role needed</label><select id="role"></select></div>
    <div><label for="start">Start date</label><input id="start" type="date"></div>
    <div><label for="end">End date (if known)</label><input id="end" type="date"><span class="err" id="e-end"></span></div>
-   <div><label for="shift">Shift times</label><input id="shift" placeholder="e.g. 08:00 to 18:30, Mon to Fri"></div>
    <div><label for="postcode">Practice postcode</label><input id="postcode" autocomplete="postal-code"></div>
-   <div class="full"><label for="msg">Anything else we should know?</label><textarea id="msg" name="msg" placeholder="Clinical system (EMIS or SystmOne), specific skills, parking"></textarea></div>
+   <div><label for="cstaff">How many staff</label><select id="cstaff"><option value="">Please choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></div>
+   <div><label for="curgent">How soon you need them</label><select id="curgent"><option value="">Please choose</option><option>Today or tomorrow</option><option>This week</option><option>Within 2 weeks</option><option>Planning ahead</option></select></div>
+   <div><label for="coften">How often</label><select id="coften"><option value="">Please choose</option><option>One-off</option><option>Regular, ongoing</option><option>As and when needed</option><option>Not sure yet</option></select></div>
+   <fieldset class="full ticks"><legend>Days needed <small>Tick all that apply</small></legend><div class="tickgrid"><label><input type="checkbox" name="cdays" value="Mon"><span>Mon</span></label><label><input type="checkbox" name="cdays" value="Tue"><span>Tue</span></label><label><input type="checkbox" name="cdays" value="Wed"><span>Wed</span></label><label><input type="checkbox" name="cdays" value="Thu"><span>Thu</span></label><label><input type="checkbox" name="cdays" value="Fri"><span>Fri</span></label><label><input type="checkbox" name="cdays" value="Sat"><span>Sat</span></label><label><input type="checkbox" name="cdays" value="Sun"><span>Sun</span></label></div></fieldset>
+   <fieldset class="full ticks"><legend>Shifts needed <small>Tick all that apply</small></legend><div class="tickgrid"><label><input type="checkbox" name="ctimes" value="Mornings"><span>Mornings</span></label><label><input type="checkbox" name="ctimes" value="Afternoons"><span>Afternoons</span></label><label><input type="checkbox" name="ctimes" value="Evenings"><span>Evenings</span></label><label><input type="checkbox" name="ctimes" value="Full days"><span>Full days</span></label><label><input type="checkbox" name="ctimes" value="Weekends"><span>Weekends</span></label></div></fieldset>
+   <div class="full"><label for="shift">Exact hours <small class="opt">(optional)</small></label><input id="shift" placeholder="e.g. 08:00 to 18:30"></div>
+   <fieldset class="full ticks"><legend>Clinical system <small>Tick all that apply</small></legend><div class="tickgrid"><label><input type="checkbox" name="csys" value="EMIS"><span>EMIS</span></label><label><input type="checkbox" name="csys" value="SystmOne"><span>SystmOne</span></label><label><input type="checkbox" name="csys" value="Other"><span>Other</span></label></div><div class="otherbox" id="csysOtherWrap" hidden><label for="csysOther">Other system</label><input id="csysOther" placeholder="Which system do you use?"></div></fieldset>
+   <div><label for="ccontact">Best way to reach you</label><select id="ccontact"><option value="">Please choose</option><option>Phone</option><option>Email</option><option>Either</option></select></div>
+   <div class="full"><label for="msg">Anything else? <small class="opt">(optional)</small></label><textarea id="msg" name="msg" placeholder="Specific skills, parking, anything else we should know"></textarea></div>
    <div class="full"><input type="text" name="_gotcha" id="hp1" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" type="submit">Send request</button><p class="note">By sending this form you agree to our <a href="#privacy" class="privlink">privacy notice</a>.</p></div>
    <div class="done" id="done" role="status"></div>
   </form>
@@ -512,12 +519,12 @@ const tk=n=>[...document.querySelectorAll('input[name='+n+']:checked')].map(x=>x
 setup('form','done','https://formspree.io/f/mbgyaqdr',
  ()=>({name:v('name')?'':'Please enter your name',email:emailOk(v('email'))?'':'Please enter a valid email',end:v('start')&&v('end')&&v('end')<v('start')?'End date must be after the start date':''}),
  ()=>`Staffing request: ${v('role')} – ${v('org')||v('name')}`,
- ()=>({Name:v('name'),'Surgery or PCN':v('org'),email:v('email'),Phone:v('phone'),Need:v('topic'),Role:v('role'),Start:uk(v('start')),End:uk(v('end')),'Shift times':v('shift'),Postcode:v('postcode'),Message:v('msg')}));
+ ()=>({Name:v('name'),'Surgery or PCN':v('org'),email:v('email'),Phone:v('phone'),Need:v('topic'),Role:v('role'),Start:uk(v('start')),End:uk(v('end')),Postcode:v('postcode'),'Staff needed':v('cstaff'),'How soon':v('curgent'),'How often':v('coften'),'Days needed':tk('cdays').join(', '),'Shifts needed':tk('ctimes').join(', '),'Exact hours':v('shift'),'Clinical system':tk('csys').map(x=>x==='Other'&&v('csysOther')?'Other: '+v('csysOther'):x).join(', '),'Best way to reach':v('ccontact'),Message:v('msg')}));
 setup('joinForm','jdone','https://formspree.io/f/xnpvbljq',
  ()=>({jname:v('jname')?'':'Please enter your name',jemail:emailOk(v('jemail'))?'':'Please enter a valid email',jyears:v('jyears')?'':'Please choose your years of experience'}),
  ()=>`Application to join: ${v('jrole')} – ${v('jname')}`,
  ()=>({Name:v('jname'),email:v('jemail'),Phone:v('jphone'),Role:v('jrole'),'Looking for':v('jwork'),Area:v('jarea'),'Years of experience':v('jyears'),'Days a week':v('jdays'),'Can start':v('jstart'),'Will travel':v('jtravel'),'Settings worked in':tk('jset').map(x=>x==='Other'&&v('jsetOther')?'Other: '+v('jsetOther'):x).join(', '),'Days free':tk('jfree').join(', '),'Times free':tk('jtimes').join(', '),'Enhanced DBS':v('jdbs'),'Right to work in UK':v('jrtw'),'Anything else':v('jmsg')}));
-{const o=document.querySelector('input[name=jset][value=Other]'),w=$('jsetOtherWrap');if(o&&w){o.addEventListener('change',()=>{w.hidden=!o.checked;if(o.checked)$('jsetOther').focus()});$('joinForm').addEventListener('reset',()=>{w.hidden=true})}}
+[['jset','joinForm'],['csys','form']].forEach(([n,fid])=>{const o=document.querySelector('input[name='+n+'][value=Other]'),w=$(n+'OtherWrap');if(o&&w){o.addEventListener('change',()=>{w.hidden=!o.checked;if(o.checked)$(n+'Other').focus()});$(fid).addEventListener('reset',()=>{w.hidden=true})}});
 }
 </script>
 </body>
